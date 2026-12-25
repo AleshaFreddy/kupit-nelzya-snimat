@@ -99,20 +99,61 @@
 
  function salaryChart(container){
   const section=element('section','tm-chart pixel-vis-card');
-  section.append(element('h3','','Как выросла зарплата на руки в Москве (2017–2026)'),element('p','cube-desc','Пиксельная диаграмма по данным опубликованного графика Datawrapper. 2026 – только январь–июнь (выделен светлым).'));
-  const trend=rows.filter(r=>r.months===12||r.year===2026),max=Math.max(...trend.map(r=>r.net)),cols=element('div','px-wage-cols');
-  for(const r of trend){
+  section.append(element('h3','','Как выросла зарплата на руки в Москве (2017–2026)'),element('p','cube-desc','Пиксельная диаграмма по данным опубликованного графика Datawrapper. Нажмите на столбец года, чтобы увидеть точную сумму.'));
+  const trend=rows.filter(r=>r.months===12||r.year===2026),max=Math.max(...trend.map(r=>r.net)),cols=element('div','px-wage-cols'),spot=element('div','timeline-info');
+  let activeIdx=trend.length-1;
+  function pick(idx){
+   activeIdx=idx;const r=trend[idx],mult=(r.net/baseH1.net).toFixed(2).replace('.',',');
+   [...cols.children].forEach((c,i)=>c.classList.toggle('active',i===idx));
+   spot.replaceChildren(element('strong','',r.periodLabel),element('span','dark-series','На руки (−13% НДФЛ): '+cash(Math.round(r.net))),element('span','light-series','До налога: '+cash(Math.round(r.net/0.87))+' (×'+mult+' к H1 2017)'));
+  }
+  trend.forEach((r,idx)=>{
    const col=element('div','px-wage-col'+(r.months===6?' incomplete':''));
+   col.style.cursor='pointer';
    const h=Math.max(12,Math.round(r.net/max*100));
    const val=element('span','px-wage-val',Math.round(r.net/1000)+' т.');
    const bar=element('div','px-wage-bar');bar.style.height=h+'%';bar.title=r.periodLabel+': '+cash(r.net);
    const yr=element('span','px-wage-yr',r.months===6?'2026*':String(r.year));
+   col.onclick=()=>pick(idx);col.onmouseenter=()=>pick(idx);
    col.append(val,bar,yr);cols.append(col);
-  }
-  section.append(cols);
+  });
+  section.append(spot,cols);pick(activeIdx);
   const text=element('p','atlas-source');
   text.innerHTML='На основе <a href="https://datawrapper.dwcdn.net/oRHjb/1/" target="_blank" rel="noopener">оригинала в Datawrapper</a> · Росстат, Мосстат, ФНС · Автор: Панина Елизавета. *2026 – I полугодие.';
   section.append(text);container.append(section);return section;
+ }
+
+ function articleWageChart(container){
+  if(!container)return null;
+  const sec=element('section','ed-infographic ed-wage-card');
+  const head=element('div','ed-chart-head');
+  head.innerHTML='<span class="ed-kicker">Интерактивный график · 2017–2025 и I полугодие 2026 года</span><h3>Как выросла расчётная зарплата на руки в Москве</h3><p>Наводите курсор или нажимайте на любой год, чтобы сравнить зарплату после вычета 13% НДФЛ, сумму до налога и покупательную способность в квадратных метрах.</p>';
+  const trend=rows.filter(r=>r.months===12||r.year===2026),max=Math.max(...trend.map(r=>r.net));
+  const spot=element('div','ed-spotlight ed-triple-spot');
+  const cols=element('div','ed-wage-bars');
+  function pick(idx){
+   const r=trend[idx],gross=Math.round(r.net/0.87),mult=(r.net/baseH1.net).toFixed(2).replace('.',',');
+   const prev=idx>0?trend[idx-1]:null,yoy=prev?Math.round((r.net/prev.net-1)*100):null;
+   [...cols.children].forEach((c,i)=>c.classList.toggle('is-active',i===idx));
+   spot.innerHTML=
+    '<div><span>Период'+(r.months===6?' · неполный год (янв–июн)':' · полный год')+'</span><strong>'+r.periodLabel+'</strong><small>'+(yoy!==null?'+'+yoy+'% к предыдущему периоду':'Точка отсчёта ряда')+'</small></div>'+
+    '<div><span>На руки (−13% НДФЛ)</span><strong style="color:#983e0a">'+cash(Math.round(r.net))+'/мес.</strong><small>До НДФЛ: '+cash(gross)+'/мес. (×'+mult+' к H1 2017)</small></div>'+
+    '<div><span>Покупательная способность</span><strong>'+fmt(1/r.monthsPrimary1,2)+' м² новостройки</strong><small>или '+fmt(1/r.monthsSecondary1,2)+' м² вторички за 1 зарплату</small></div>';
+  }
+  trend.forEach((r,idx)=>{
+   const col=element('button','ed-wage-col'+(r.months===6?' is-half':''));col.type='button';
+   const pct=Math.max(14,Math.round(r.net/max*100));
+   col.innerHTML='<span class="ed-wage-num">'+fmt(Math.round(r.net/1000))+' тыс.</span><span class="ed-wage-track"><i style="height:'+pct+'%"></i></span><span class="ed-wage-lbl">'+(r.months===6?'2026<small>I пол.</small>':r.year)+'</span>';
+   col.onclick=()=>pick(idx);
+   col.addEventListener('pointerenter',()=>pick(idx));
+   cols.append(col);
+  });
+  const foot=element('p','ed-chart-foot');
+  foot.innerHTML='<span>Диаграмма по данным автора: <strong>Панина Елизавета</strong> · Источники: Росстат (ЕМИСС 57824), Мосстат, ФНС.</span><a href="https://datawrapper.dwcdn.net/oRHjb/1/" target="_blank" rel="noopener">Оригинал инфографики в Datawrapper ↗</a>';
+  sec.append(head,spot,cols,foot);
+  container.append(sec);
+  pick(trend.length-1);
+  return sec;
  }
 
  function ratioChart(container){
@@ -264,5 +305,5 @@
   return sec;
  }
 
- window.Affordability={render,salaryChart,ratioChart,heroMeter,areaWidget,budgetSwitcher,savingsFor,rows};
+ window.Affordability={render,salaryChart,articleWageChart,ratioChart,heroMeter,areaWidget,budgetSwitcher,savingsFor,rows};
 })();

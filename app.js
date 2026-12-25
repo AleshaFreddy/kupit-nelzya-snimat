@@ -101,6 +101,11 @@ function calc(container,defaults={},game=false){
 }
 
 Affordability.heroMeter?.($('hero-life-meter'));
+Atlas.articleAtlas?.($('article-atlas'));
+Atlas.articlePriceTimeline?.($('article-price-timeline'));
+Atlas.articleMeanMedian?.($('article-mean'));
+Affordability.articleWageChart?.($('article-wage-published'));
+Atlas.articleMortgages?.($('article-mortgages'));
 calc($('article-calculator'));Affordability.render($('article-time-machine'));Affordability.budgetSwitcher?.($('article-budget-switcher'));familyFacts($('article-family'));
 const compSprite=$('companion-sprite');
 if(compSprite){
@@ -145,7 +150,7 @@ function renderGame(){clearTimeout(sceneTimer);if(!state.visited.includes(state.
  renderHud();
  $('event-log').innerHTML=state.log.map(t=>'<li>'+t.replace(/[<>&]/g,'')+'</li>').join('');
  $('objects').innerHTML='';const b=document.createElement('button');b.textContent='Продолжить историю';b.className='btn secondary';b.onclick=()=>{clearTimeout(sceneTimer);World.clear();interact(state.currentEvent||l.event)};$('objects').append(b);
- const actualWorld=l.world==='home'?(!state.familyApart&&state.children>=2?'familytwo':!state.familyApart&&state.children===1?'familyone':!state.familyApart&&state.family?'couplehome':state.owned?'owned_single':state.rentalChoice||'roomshare'):l.world;
+ const actualWorld=l.world==='home'?(!state.familyApart&&state.children>=2?'familytwo':!state.familyApart&&state.children===1?'familyone':!state.familyApart&&state.family?'couplehome':state.owned?(state.scene==='ownerhome'?'owned_new':'owned_settled'):state.rentalChoice||'roomshare'):l.world;
  if(state.scene==='home'&&state.rentalChoice==='roommate')l={...l,objects:[{id:'search',x:210,y:225}]};
  if(state.scene==='prices'&&state.rentalChoice==='roommate')l={...l,objects:[{id:'compare',x:210,y:225}]};
  if(state.scene==='map'&&state.rentalChoice==='roommate')l={...l,objects:[{id:'map',x:210,y:225}]};
@@ -196,7 +201,7 @@ function interact(id){
  if(id==='compare')return dialog('Средняя и медианная цена: почему цифры отличаются?','408 265 ₽/м² – это среднее по всей вторичке Москвы вместе со спальными районами. В центре цены совсем другие. К тому же средняя и медиана считаются по-разному: одна элитная квартира задирает среднюю вверх, а медиана показывает середину рынка. Разберём на 5 квартирах и сравним данные ИРН и GetFlip по 10 районам.',[['Как цены менялись за 10 лет?',()=>interact('historyprices')]],node=>{
    const mm=document.createElement('div');mm.className='mm-explainer';
    mm.innerHTML='<h3>Наглядный пример на 5 квартирах</h3><div class="mm-cards"><div class="mm-apt"><span>Кв. 1</span><strong>200 тыс.</strong><small>₽/м²</small></div><div class="mm-apt"><span>Кв. 2</span><strong>220 тыс.</strong><small>₽/м²</small></div><div class="mm-apt is-median"><span>Кв. 3 · Медиана</span><strong>250 тыс.</strong><small>середина ряда</small></div><div class="mm-apt"><span>Кв. 4</span><strong>300 тыс.</strong><small>₽/м²</small></div><div class="mm-apt is-outlier"><span>Кв. 5 · Элитная</span><strong>1 030 тыс.</strong><small>тянет среднее</small></div></div><div class="mm-summary"><div class="mm-box"><strong>Средняя = 400 тыс. ₽/м²</strong>Один дорогой лот завысил цену, хотя 4 квартиры из 5 заметно дешевле.</div><div class="mm-box"><strong>Медиана = 250 тыс. ₽/м²</strong>Не реагирует на элитные выбросы и показывает реальную середину рынка.</div></div>';
-   node.append(mm);Atlas.cubeChart(node,'median','Якиманка');
+   node.append(mm);Atlas.cubeChart(node,'both','Якиманка');
  },'Женя','chart');
  if(id==='median')return interact('compare');
  if(id==='historyprices')return dialog('39 кварталов роста цен','«Если я буду копить пять лет, цены ведь не замрут?» Женя смотрит квартальные ряды с 2017 по 2026 год. Новостройки за это время выросли больше чем в три раза и обогнали вторичку.',[['А что происходило с площадью квартир?',()=>interact('area')]],node=>Atlas.timeline(node,'prices'),'Женя','chart');
