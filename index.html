@@ -5,7 +5,29 @@
 <title>Купить нельзя снимать</title>
 <meta name="description" content="Исследование и интерактивная история о жилье в Москве: сколько зарплат стоит квадратный метр и что сейчас разумнее – покупать квартиру или снимать.">
 <link rel="stylesheet" href="style.css?v=18">
-<link rel="stylesheet" href="charts-v6.css?v=18"><link rel="stylesheet" href="story-v6.css?v=18"><link rel="stylesheet" href="route-v7.css?v=18"><link rel="stylesheet" href="story-v7.css?v=18"><link rel="stylesheet" href="charts-v8.css?v=18"><link rel="stylesheet" href="story-v8.css?v=18"><link rel="stylesheet" href="time-machine.css?v=18"></head>
+<link rel="stylesheet" href="charts-v6.css?v=18"><link rel="stylesheet" href="story-v6.css?v=18"><link rel="stylesheet" href="route-v7.css?v=18"><link rel="stylesheet" href="story-v7.css?v=18"><link rel="stylesheet" href="charts-v8.css?v=18"><link rel="stylesheet" href="story-v8.css?v=18"><link rel="stylesheet" href="time-machine.css?v=18"><style id="article-motion-v1">
+/* Article-only editorial motion, inspired by the supplied longread. */
+#article .article-progress{position:fixed;top:var(--article-header-bottom,65px);left:0;right:0;height:3px;z-index:21;background:transparent;pointer-events:none}
+#article .article-progress>i{display:block;width:100%;height:100%;background:var(--orange,#b8570c);transform:scaleX(0);transform-origin:left center;will-change:transform}
+#article .article-nav a.motion-current{color:var(--orange-dark,#843b0a);font-weight:700}
+#article .article-nav a{transition:color .25s ease}
+#article.article-motion-enabled .motion-item.motion-pending{opacity:0;transform:translateY(26px)}
+#article.article-motion-enabled .motion-item{transition:opacity .72s cubic-bezier(.2,.8,.2,1),transform .72s cubic-bezier(.2,.8,.2,1);transition-delay:var(--article-motion-delay,0ms)}
+#article.article-motion-enabled .motion-item.motion-revealed,#article.article-motion-enabled .motion-item.motion-pending:focus-within{opacity:1;transform:none}
+#article.article-motion-enabled .motion-item:focus-within{transition-delay:0ms}
+#article.article-motion-enabled .article-motion-words .article-motion-word{display:inline-block}
+#article.article-motion-enabled .article-motion-words.motion-pending .article-motion-word{opacity:0}
+#article.article-motion-enabled .article-motion-words.motion-revealed .article-motion-word{animation:article-word-in .66s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--article-word-delay,0ms)}
+@keyframes article-word-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#article.article-motion-enabled .callout.motion-revealed{animation:article-callout-in .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes article-callout-in{0%{box-shadow:inset 0 0 0 0 rgba(184,87,12,.13)}50%{box-shadow:inset 5px 0 0 0 rgba(184,87,12,.13)}100%{box-shadow:inset 0 0 0 0 rgba(184,87,12,0)}}
+#article.article-motion-enabled .motion-emphasis.motion-revealed{animation:article-emphasis .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes article-emphasis{0%{background-color:rgba(184,87,12,0)}42%{background-color:rgba(184,87,12,.13)}100%{background-color:rgba(184,87,12,0)}}
+@media(max-width:640px){#article.article-motion-enabled .motion-item.motion-pending{transform:translateY(16px)}#article.article-motion-enabled .motion-item{transition-duration:.57s}}
+@media(prefers-reduced-motion:reduce){#article .article-progress{display:none}#article .article-nav a{transition:none}#article.article-motion-enabled .motion-item,#article.article-motion-enabled .motion-item.motion-pending,#article.article-motion-enabled .article-motion-word{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}}
+@media print{#article .article-progress{display:none}#article .motion-item,#article .article-motion-word{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}}
+</style>
+</head>
 <body>
 <header class="topbar"><a class="wordmark" href="#home" data-route="home">Купить нельзя снимать<span class="pixel-dot"></span></a><nav aria-label="Режим просмотра"><a href="#article" data-route="article">Лонгрид</a><a href="#game" data-route="game">Прожить историю Жени</a></nav></header>
 <main id="home" class="view">
@@ -55,4 +77,71 @@
 </main>
 <footer><span>Купить нельзя снимать</span><span>Мультимедийное дата-журналистское исследование · Москва, 2026</span></footer>
 <script src="model.js?v=18"></script><script src="affordability-data.js?v=18"></script><script src="time-machine.js?v=18"></script><script src="atlas-data.js?v=18"></script><script src="mortgage-rates.js?v=18"></script><script src="atlas.js?v=18"></script><script src="world.js?v=18"></script><script src="app.js?v=18"></script>
+<script id="article-motion-v1-script">
+(function(){
+ 'use strict';
+ const article=document.getElementById('article');
+ if(!article||!article.querySelector('.article-body'))return;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const chapters=Array.from(article.querySelectorAll('.article-body > .chapter'));
+ const links=Array.from(article.querySelectorAll('.article-nav a[href^="#"]'));
+ const header=document.querySelector('.topbar');
+ const progress=document.createElement('div'),fill=document.createElement('i');
+ progress.className='article-progress';progress.setAttribute('aria-hidden','true');progress.append(fill);article.prepend(progress);
+ let observer=null,queued=false;
+ const reveal=el=>{
+  if(!el.classList.contains('motion-pending'))return;
+  el.classList.remove('motion-pending');el.classList.add('motion-revealed');
+  if(observer)observer.unobserve(el);
+ };
+ function initMotion(){
+  if(reduce.matches||!('IntersectionObserver' in window))return;
+  article.classList.add('article-motion-enabled');
+  // Preserve the heading's exact text and spaces. Only presentation changes.
+  const intro=article.querySelector('.intro-chapter > h1');
+  if(intro&&intro.children.length===0){
+   const parts=intro.textContent.split(/(\s+)/u);let i=0;
+   const frag=document.createDocumentFragment();
+   for(const part of parts){if(!part)continue;if(/^\s+$/u.test(part))frag.append(document.createTextNode(part));else{const span=document.createElement('span');span.className='article-motion-word';span.style.setProperty('--article-word-delay',Math.min(i++*52,360)+'ms');span.textContent=part;frag.append(span)}}
+   intro.replaceChildren(frag);intro.classList.add('article-motion-words');
+  }
+  observer=new IntersectionObserver(entries=>{if(article.hidden)return;for(const entry of entries)if(entry.isIntersecting)reveal(entry.target)},{threshold:0.02,rootMargin:'0px 0px 8% 0px'});
+  for(const chapter of chapters){
+   // Every block is animated once. Mount wrappers are animated, never the
+   // original infographic iframes or the controls and calculations inside.
+   let n=0;for(const el of chapter.children){
+    if(!el.matches('p,h1,h2,h3,h4,figure,div,table,a.btn,aside,blockquote,ul,ol'))continue;
+    el.classList.add('motion-item','motion-pending');
+    el.style.setProperty('--article-motion-delay',Math.min((n++%3)*62,124)+'ms');
+    if(el.matches('p')&&Array.from(el.querySelectorAll('strong')).some(s=>/\d/.test(s.textContent)))el.classList.add('motion-emphasis');
+    observer.observe(el);
+   }
+   Array.from(chapter.querySelectorAll('.mm-cards > .mm-apt, .mm-summary > .mm-box')).forEach((card,i)=>{
+    card.classList.add('motion-item','motion-pending');card.style.setProperty('--article-motion-delay',Math.min(i*72,288)+'ms');observer.observe(card);
+   });
+  }
+ }
+ function update(){
+  queued=false;if(article.hidden)return;
+  const line=header?Math.max(0,header.getBoundingClientRect().bottom):0;
+  article.style.setProperty('--article-header-bottom',Math.round(line)+'px');
+  const r=article.getBoundingClientRect(),available=Math.max(1,r.height-innerHeight+line);
+  const ratio=Math.max(0,Math.min(1,(line-r.top)/available));
+  fill.style.transform='scaleX('+ratio.toFixed(4)+')';
+  let current=chapters[0];
+  for(const chapter of chapters){if(chapter.getBoundingClientRect().top<=line+Math.min(130,innerHeight*.24))current=chapter;else break}
+  if(current)for(const a of links){const selected=a.getAttribute('href')==='#'+current.id;a.classList.toggle('motion-current',selected);if(selected)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+  // A deep link or restored scroll position must not leave visible text
+  // hidden while IntersectionObserver is waiting for its next notification.
+  for(const el of article.querySelectorAll('.motion-pending')){const b=el.getBoundingClientRect();if(b.top<innerHeight&&b.bottom>line)reveal(el)}
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(update)}}
+ article.addEventListener('focusin',e=>{for(let el=e.target;el&&el!==article;el=el.parentElement)reveal(el)});
+ if(typeof reduce.addEventListener==='function')reduce.addEventListener('change',e=>{if(e.matches){article.querySelectorAll('.motion-pending').forEach(reveal);article.classList.remove('article-motion-enabled');if(observer)observer.disconnect()}});
+ initMotion();
+ new MutationObserver(schedule).observe(article,{attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('hashchange',schedule);
+ schedule();
+})();
+</script>
 </body></html>
