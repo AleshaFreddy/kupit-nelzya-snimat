@@ -60,6 +60,8 @@
       ? {recommended:'buy',label:'Купить, нельзя снимать',reason:'В маршруте Жени совпали устойчивый доход, достаточный первый взнос'+(s.familyLoan?' и семейная ставка':'')+'. После платежа и расходов остаётся положительный баланс '+money(surplus(s))+' в месяц.'}
       : {recommended:'rent',label:'Купить нельзя, снимать',reason:s.owned||s.lostHome?'Кредитная нагрузка превысила запас прочности бюджета Жени. Аренда и накопление подушки безопасности уберегли бы его от кассового разрыва.':'При текущем доходе '+money(s.income)+' и рыночных ставках аренда защищает бюджет от дефицита и позволяет копить взнос без риска потери жилья.'};
   }
-  const M={refundIllustration,firstMonthSplit,commaVerdict,money,charts,regions,initial,mortgage,surplus,advance,wellbeing,record,chooseRegion,ending,endings,bankOffers,jobOutcome,lifeOutcome,employmentOutcome,shelterOutcome,compareCosts,loanCanProceed,MATCAP,offersFor,downBreakdown};
+  function ageYears(month){return 25+Math.floor((month||0)/12)}
+  function ageLabel(month){const y=ageYears(month),m10=y%10,m100=y%100;const unit=m10===1&&m100!==11?'год':m10>=2&&m10<=4&&(m100<12||m100>14)?'года':'лет';return y+' '+unit}
+  const M={refundIllustration,firstMonthSplit,commaVerdict,ageYears,ageLabel,money,charts,regions,initial,mortgage,surplus,advance,wellbeing,record,chooseRegion,ending,endings,bankOffers,jobOutcome,lifeOutcome,employmentOutcome,shelterOutcome,compareCosts,loanCanProceed,MATCAP,offersFor,downBreakdown};
   if(typeof module!=='undefined')module.exports=M;else root.Model=M;
 })(typeof globalThis==='undefined'?window:globalThis);
