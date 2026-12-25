@@ -5,6 +5,7 @@
     pixel:{title:'Пиксельная карта Москвы',url:'https://public.flourish.studio/visualisation/31323704/',height:650},
     prices:{title:'Динамика средней цены жилья, 2017–2026',url:'https://datawrapper.dwcdn.net/aLeMW/1/',height:460},
     compare:{title:'Средняя и медианная цена за м²',url:'https://public.flourish.studio/visualisation/31323716/',height:630},
+    wages:{title:'Как выросла зарплата на руки в Москве',url:'https://datawrapper.dwcdn.net/oRHjb/1/',height:520},
     mortgage:{title:'Выдача ипотечных кредитов по регионам',url:'https://public.flourish.studio/visualisation/31323843/',height:600}
   };
   const regions={

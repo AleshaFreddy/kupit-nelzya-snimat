@@ -69,7 +69,7 @@
  }
 
  function render(container,{game=false,income=100000}={}){
-  const wrap=element('section','time-machine');wrap.innerHTML='<header class="tm-header"><p class="eyebrow">Машина времени · 2017–2026</p><h3>Сколько месяцев жизни стоит метр?</h3><p>Переместитесь в разные годы. Сначала сравним цены с зарплатой своего времени, затем посчитаем, сколько нужно откладывать для покупки квартиры. 2026 – только январь–июнь, не полный год.</p></header><div class="tm-controls"></div><div class="tm-results"></div><div class="tm-insight"></div><details class="tm-method"><summary>Как посчитано и откуда данные</summary><p>Среднее после НДФЛ – условный расчёт для получателя средней начисленной зарплаты работников организаций Москвы, а не наблюдаемая чистая зарплата. Без налоговых вычетов. Для выбранных средних зарплат применена ставка 13%; расчёт на доходах за соответствующий период. Цена метра – среднее квартальных цен первичного или вторичного жилья. Показатель «полных зарплат за метр» относится к 100% месячного чистого дохода, а не к фактическому сроку накопления. Периоды 2017–2024 и 2025–2026 в Т02 представлены отдельными рядами; источники меняются, сравнение ориентировочное. Для сравнения 2017 и 2026 по умолчанию взяты одинаковые полугодия.</p><p>В режиме фиксированной зарплаты сравниваются номинальные суммы разных лет, а не реальная покупательная способность. Сроки рассчитаны при неизменных ценах, доходах и доле накоплений, без процентов и инфляции. Не прогноз.</p><p><a href="https://www.fedstat.ru/indicator/57824" target="_blank" rel="noopener">Росстат / ЕМИСС: зарплата</a> · <a href="https://77.rosstat.gov.ru/folder/188598" target="_blank" rel="noopener">Мосстат: заработная плата</a> · <a href="https://www.fedstat.ru/indicator/31452" target="_blank" rel="noopener">ЕМИСС: цены</a> · <a href="https://www.cbr.ru/Collection/Collection/File/64584/mortgage_lending_market_2610_78.pdf#page=89" target="_blank" rel="noopener">Банк России: цена (Росстат)</a> · <a href="https://www.nalog.gov.ru/rn77/news/tax_doc_news/15562179/" target="_blank" rel="noopener">ФНС: НДФЛ</a> · <a href="https://docs.google.com/spreadsheets/d/1rLHkasKEkZDp95ro2skcvMLz2wRYVqgDIczQUBPtBho/edit#gid=823457128" target="_blank" rel="noopener">Расчётная база Т02</a>.</p><p>Значения зарплаты за январь–июнь 2026 совпали с <a href="https://www.consultant.ru/document/cons_doc_LAW_460474/6c36911b38d618209230451af42bc28beaf73e62/">документальной копией ряда Росстата</a>. Среднее шести месячных значений 196 588,77 ₽ отличается от опубликованного агрегата Мосстата 196 860,5 ₽ (<a href="https://base.garant.ru/414881820/">копия доклада</a>): мы везде применили одинаковый способ, среднее месячных значений. Сентябрь 2026 в использованном ряду отсутствует, поэтому сравниваем H1.</p></details>';
+  const wrap=element('section','time-machine');wrap.innerHTML='<header class="tm-header"><p class="eyebrow">Машина времени · 2017–2026</p><h3>Сколько месяцев жизни стоит метр?</h3><p>Переместитесь в разные годы. Сначала сравним цены с зарплатой своего времени, затем посчитаем, сколько нужно откладывать для покупки квартиры. 2026 – только январь–июнь, не полный год.</p></header><div class="tm-controls"></div><div class="tm-results"></div><div class="tm-insight"></div><details class="tm-method"><summary>Как посчитано и откуда данные</summary><p>Среднее после НДФЛ – расчёт для получателя средней начисленной зарплаты работников организаций Москвы (× 0,87), а не наблюдаемая медиана доходов молодёжи. Цена метра – среднее квартальных цен первичного или вторичного жилья. Периоды 2017–2024 и 2025–2026 собраны из разных таблиц Росстата и ЦБ; для крайних точек взяты сопоставимые первые полугодия.</p><p>В режиме фиксированной зарплаты сравниваются номинальные суммы разных лет при неизменных ценах, доходах и доле накоплений, без процентов и инфляции. Не прогноз.</p><p><a href="https://www.fedstat.ru/indicator/57824" target="_blank" rel="noopener">Росстат / ЕМИСС: зарплата</a> · <a href="https://77.rosstat.gov.ru/folder/188598" target="_blank" rel="noopener">Мосстат</a> · <a href="https://www.fedstat.ru/indicator/31452" target="_blank" rel="noopener">ЕМИСС: цены</a> · <a href="https://www.cbr.ru/Collection/Collection/File/64584/mortgage_lending_market_2610_78.pdf#page=89" target="_blank" rel="noopener">Банк России: цены 2026</a> · <a href="https://www.nalog.gov.ru/rn77/news/tax_doc_news/15562179/" target="_blank" rel="noopener">ФНС: НДФЛ</a>.</p></details>';
   container.append(wrap);const ctrl=wrap.querySelector('.tm-controls'),out=wrap.querySelector('.tm-results'),insight=wrap.querySelector('.tm-insight');
   let yearsel=element('select'),newyear=element('select'),market=element('select'),mode=element('select');
   function opts(sel,items){for(const [v,t] of items){const o=element('option','',t);o.value=v;sel.append(o)}}
@@ -85,51 +85,48 @@
  }
 
  const milestones={
+  2017:'Вторичка дороже новостроек',
   2018:'Первичка догнала вторичку',
+  2019:'Переход новостроек на эскроу-счета',
   2020:'Запуск массовой льготной ипотеки',
-  2022:'Пик новостроек: 3,37 зарплаты/м²',
-  2024:'Отмена массовой льготной ипотеки',
-  2026:'Январь–июнь (неполный год)'
+  2021:'Резкий рост спроса на новостройки',
+  2022:'Пик разрыва: 3,37 зарплаты за 1 м²',
+  2023:'Зарплаты начали догонять цены',
+  2024:'Отмена массовой льготной программы',
+  2025:'Смена источника ценового ряда',
+  2026:'Январь–июнь 2026 (неполный год)'
  };
 
  function salaryChart(container){
   const section=element('section','tm-chart');
-  section.append(element('p','eyebrow','Расчётная шкала сайта · лист Т02'),element('h3','','Зарплата на руки в Москве и поворотные годы рынка жилья'),element('p','tm-muted','2017–2025: полные годы; 2026 – I полугодие (выделено штриховкой). Справа от суммы показана цена 1 м² новостройки в зарплатах того же периода.'));
-  const trend=rows.filter(r=>r.months===12||r.year===2026),max=Math.max(...trend.map(r=>r.net)),plot=element('div','tm-wage-plot');
-  for(const r of trend){
-   const note=milestones[r.year];
-   const row=element('div','tm-wage-row'+(r.months===6?' incomplete':'')+(note?' milestone':''));
-   const yWrap=element('div','tm-year-cell');
-   yWrap.append(element('span','tm-plot-year',r.months===6?'2026 · I пол.':String(r.year)));
-   if(note)yWrap.append(element('small','tm-milestone-tag',note));
-   const bar=element('div','tm-wage-bar');bar.style.setProperty('--w',r.net/max*100+'%');
-   const valWrap=element('div','tm-val-cell');
-   valWrap.append(element('strong','',cash(r.net)),element('small','',fmt(r.monthsPrimary1,2)+' зарп./м²'));
-   row.append(yWrap,bar,valWrap);plot.append(row);
-  }
-  if(baseH1&&now){
-   const strip=element('div','tm-h1-compare');
-   strip.innerHTML='<strong>Сопоставимые полугодия (январь–июнь):</strong> 2017 I пол. – <b>'+cash(baseH1.net)+'</b> (2,54 зарп./м² новостройки) → 2026 I пол. – <b>'+cash(now.net)+'</b> (2,79 зарп./м² новостройки).';
-   section.append(plot,strip);
-  }else section.append(plot);
+  section.append(element('p','eyebrow','Опубликованный график Datawrapper'),element('h3','','Как выросла зарплата на руки в Москве (2017–2026)'),element('p','tm-muted','Расчётная средняя зарплата работников организаций Москвы после условного НДФЛ 13%. 2026 – январь–июнь.'));
+  const frame=element('iframe','atlas-vis-frame');
+  frame.src='https://datawrapper.dwcdn.net/oRHjb/1/';
+  frame.title='Как выросла зарплата на руки в Москве';
+  frame.loading='lazy';frame.height=520;frame.allowFullscreen=true;
+  section.append(frame);
   const text=element('p','note');
-  text.innerHTML='Интерактивный расчёт сайта по данным листа Т02 (не отдельная публикация Datawrapper/Flourish). Источники: <a href="https://www.fedstat.ru/indicator/57824" target="_blank" rel="noopener">Росстат / ЕМИСС</a>, <a href="https://77.rosstat.gov.ru/folder/188598" target="_blank" rel="noopener">Мосстат</a>, <a href="https://www.nalog.gov.ru/rn77/news/tax_doc_news/15562179/" target="_blank" rel="noopener">ФНС</a>. Скачать данные: <a href="assets/moscow-wages-vs-sqm-timeline.csv" download>расширенный CSV с индексами</a> · <a href="assets/moscow-net-wages.csv" download>CSV зарплат</a>.';
+  text.innerHTML='Автор: Панина Елизавета. <a href="https://datawrapper.dwcdn.net/oRHjb/1/" target="_blank" rel="noopener">Открыть оригинал в Datawrapper</a> · Источники: <a href="https://www.fedstat.ru/indicator/57824" target="_blank" rel="noopener">Росстат / ЕМИСС</a>, <a href="https://77.rosstat.gov.ru/folder/188598" target="_blank" rel="noopener">Мосстат</a>, <a href="https://www.nalog.gov.ru/rn77/news/tax_doc_news/15562179/" target="_blank" rel="noopener">ФНС</a>.';
   section.append(text);container.append(section);return section;
  }
 
  function ratioChart(container){
   const section=element('section','tm-chart');
-  section.append(element('p','eyebrow','Расчётная шкала сайта · лист Т02'),element('h3','','Сколько полных зарплат стоит 1 м²: расхождение первички и вторички'),element('p','tm-muted','Отношение средней цены 1 м² к расчётной чистой зарплате того же периода. Чем ниже линия, тем доступнее метр для получателя средней зарплаты. 2026 – I полугодие.'));
-  const trend=rows.filter(r=>r.months===12||r.year===2026),W=860,H=380,left=60,right=830,top=36,bottom=315,max=4,x=i=>left+(right-left)*i/(trend.length-1),y=v=>bottom-(v/max)*(bottom-top),NS='http://www.w3.org/2000/svg',svg=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
-  const graph=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Полные зарплаты на квадратный метр в Москве по годам',class:'tm-ratio-plot'});
+  section.append(element('p','eyebrow','Интерактивный график · Ведите мышкой или двигайте ползунок'),element('h3','','Сколько полных зарплат стоит 1 м²: новостройки против вторички'),element('p','tm-muted','Чем ниже линия, тем доступнее квадратный метр для получателя средней зарплаты своего года. 2026 – только I полугодие.'));
+  const trend=rows.filter(r=>r.months===12||r.year===2026),W=860,H=380,left=60,right=830,top=38,bottom=312,max=4,x=i=>left+(right-left)*i/(trend.length-1),y=v=>bottom-(v/max)*(bottom-top),NS='http://www.w3.org/2000/svg',svg=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
+
+  const info=element('div','timeline-info ratio-live-info');
+  const legend=element('div','tm-ratio-legend');
+  legend.innerHTML='<span><i style="background:#98420f"></i>Новостройки (H1 2017: 2,54 → H1 2026: 2,79)</span><span><i style="background:#cf8c46"></i>Вторичное жильё (H1 2017: 2,88 → H1 2026: 2,26)</span>';
+
+  const graph=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Интерактивный график: сколько полных зарплат стоит 1 м² по годам',class:'tm-ratio-plot interactive-svg'});
   for(let n=0;n<=4;n++){let yy=y(n);graph.append(svg('line',{x1:left,x2:right,y1:yy,y2:yy,stroke:'#e9d8c6','stroke-width':1}));let t=svg('text',{x:left-10,y:yy+5,'text-anchor':'end',fill:'#594537','font-size':15});t.textContent=n;graph.append(t)}
-  // Vertical markers for turning points (2020 subsidy launch, 2022 peak, 2024 subsidy end)
   for(const [yr,lbl] of [[2020,'Льготная ипотека'],[2022,'Пик: 3,37'],[2024,'Отмена массовой льготы']]){
    const idx=trend.findIndex(r=>r.year===yr);
    if(idx>=0){
     const xx=x(idx);
     graph.append(svg('line',{x1:xx,x2:xx,y1:top,y2:bottom,stroke:'#d8b896','stroke-width':1.2,'stroke-dasharray':'4 4'}));
-    const tag=svg('text',{x:xx,y:top-10,'text-anchor':'middle',fill:'#8b4519','font-size':12,'font-weight':700});
+    const tag=svg('text',{x:xx,y:top-12,'text-anchor':'middle',fill:'#8b4519','font-size':12,'font-weight':700});
     tag.textContent=lbl;graph.append(tag);
    }
   }
@@ -141,13 +138,126 @@
    graph.append(svg('line',{x1:x(trend.length-2),y1:y(a[key]),x2:x(trend.length-1),y2:y(b[key]),stroke:color,'stroke-width':3,'stroke-dasharray':'7 5'}));
    trend.forEach((r,i)=>{
     const dot=svg(r.months===6?'rect':'circle',r.months===6?{x:x(i)-5,y:y(r[key])-5,width:10,height:10,fill:color}:{cx:x(i),cy:y(r[key]),r:5,fill:color});
-    const title=svg('title');title.textContent=r.periodLabel+': '+fmt(r[key],2)+' зарплаты';dot.append(title);graph.append(dot);
+    dot.style.cursor='pointer';
+    dot.addEventListener('click',()=>select(i));
+    graph.append(dot);
    });
   }
-  const legend=element('div','tm-ratio-legend');legend.innerHTML='<span><i style="background:#98420f"></i>Новостройки (H1 2017: 2,54 → H1 2026: 2,79)</span><span><i style="background:#cf8c46"></i>Вторичное жильё (H1 2017: 2,88 → H1 2026: 2,26)</span>';
-  section.append(legend,graph);
-  const note=element('p','note');note.innerHTML='Интерактивный расчёт сайта по данным листа Т02 (не отдельная публикация Datawrapper/Flourish). Пунктир отделяет неполный 2026 год; с 2025 года сменился источник ценового ряда. <a href="assets/moscow-housing-affordability.csv" download>Исходный CSV</a>.';
+  const cursor=svg('line',{y1:top,y2:bottom,stroke:'#5c3419','stroke-width':1.5,'stroke-dasharray':'4 4'});
+  const hiP=svg('circle',{r:8,fill:'#98420f',stroke:'#fff7eb','stroke-width':3});
+  const hiS=svg('circle',{r:8,fill:'#cf8c46',stroke:'#fff7eb','stroke-width':3});
+  graph.append(cursor,hiP,hiS);
+
+  const range=element('input','timeline-range');
+  range.type='range';Object.assign(range,{min:0,max:trend.length-1,step:1,value:trend.length-1});
+  range.setAttribute('aria-label','Выбрать год на графике доступности жилья');
+
+  function select(i){
+   i=Math.max(0,Math.min(trend.length-1,i));
+   const r=trend[i],xx=x(i);
+   range.value=i;
+   cursor.setAttribute('x1',xx);cursor.setAttribute('x2',xx);
+   hiP.setAttribute('cx',xx);hiP.setAttribute('cy',y(r.monthsPrimary1));
+   hiS.setAttribute('cx',xx);hiS.setAttribute('cy',y(r.monthsSecondary1));
+   const note=milestones[r.year]||'';
+   info.replaceChildren(
+    element('strong','',r.periodLabel+(note?' · '+note:'')),
+    element('span','dark-series','Новостройки: '+fmt(r.monthsPrimary1,2)+' зарп./м² ('+cash(r.primary)+')'),
+    element('span','light-series','Вторичка: '+fmt(r.monthsSecondary1,2)+' зарп./м² ('+cash(r.secondary)+')'),
+    element('span','wage-series','Зарплата на руки: '+cash(r.net))
+   );
+  }
+  range.addEventListener('input',()=>select(+range.value));
+  const hit=ev=>{const rect=graph.getBoundingClientRect();const xx=(ev.clientX-rect.left)*W/rect.width;select(Math.round((xx-left)*(trend.length-1)/(right-left)))};
+  graph.addEventListener('pointermove',ev=>{if(ev.pointerType!=='touch')hit(ev)});
+  graph.addEventListener('pointerdown',hit);
+
+  section.append(legend,info,graph,range);
+  select(trend.length-1);
+  const note=element('p','note');note.innerHTML='Интерактивный расчёт сайта по данным базы проекта. Пунктир отделяет неполный 2026 год; с 2025 года сменился источник ценового ряда. <a href="assets/moscow-housing-affordability.csv" download>Скачать CSV</a>.';
   section.append(note);container.append(section);return section;
  }
- window.Affordability={render,salaryChart,ratioChart,heroMeter,savingsFor,rows};
+
+ function areaWidget(container){
+  if(!container)return null;
+  const sec=element('section','tm-chart area-interactive');
+  sec.append(element('p','eyebrow','Интерактивное сравнение метража · ЦИАН'),element('h3','','Квартиры в новостройках стали компактнее на 11,7 м²'));
+  const tabs=element('div','hm-markets'),b1=element('button','hm-tab','2014 год · 60,1 м²'),b2=element('button','hm-tab','2023 год · 48,4 м²');
+  b1.type='button';b2.type='button';tabs.append(b1,b2);
+  const stage=element('div','area-stage'),outer=element('div','area-box-2014'),inner=element('div','area-box-2023'),caption=element('div','area-caption');
+  outer.append(element('span','area-tag-14','2014 · 60,1 м²'),inner);
+  inner.append(element('span','area-tag-23','2023 · 48,4 м²'));
+  stage.append(outer,caption);
+  sec.append(tabs,stage);
+  const note=element('p','note');
+  note.innerHTML='Сравнение двух исторических точек из <a href="https://corp.cian.ru/news/kolonka-chto-na-samom-dele-proiskhodit-s-metrazhami-kvartir-v-novostroykakh" target="_blank" rel="noopener">исследования ЦИАН</a> (не прогноз).';
+  sec.append(note);container.append(sec);
+
+  function show(yr){
+   b1.setAttribute('aria-pressed',String(yr===2014));b2.setAttribute('aria-pressed',String(yr===2023));
+   stage.dataset.year=String(yr);
+   if(yr===2014){
+    caption.innerHTML='<strong>60,1 м² – средняя купленная новостройка в Москве в 2014 году.</strong><p>Полноценная двухкомнатная или просторная однушка. Чтобы удержать итоговый бюджет сделки, за следующие годы покупатели стали чаще выбирать студии и компактные однушки.</p>';
+   }else{
+    caption.innerHTML='<strong>48,4 м² в 2023 году – на 11,7 м² (−19,5%) меньше, чем в 2014-м.</strong><p>Фактически из средней квартиры «исчезла» отдельная комната. По средней цене новостроек III квартала 2026 года (493 120 ₽/м²) эти 11,7 м² стоили бы около <strong>5,77 млн ₽</strong>.</p>';
+   }
+  }
+  b1.onclick=()=>show(2014);b2.onclick=()=>show(2023);
+  show(2023);
+  return sec;
+ }
+
+ function budgetSwitcher(container){
+  if(!container)return null;
+  const sec=element('section','tm-chart budget-switcher');
+  sec.append(element('p','eyebrow','Интерактивный тест бюджета · Выберите свой доход'),element('h3','','Что реально по карману в Москве при вашем доходе?'),element('p','tm-muted','Нажмите на доход или подвигайте ползунок – таблица сразу покажет остаток после жилья и обычных расходов на жизнь.'));
+  const presets=element('div','hm-presets');
+  const rngWrap=element('label','hm-slider-wrap'),top=element('div','hm-slider-top'),val=element('strong','hm-income-val','100 000 ₽');
+  top.append(element('span','','Доход на руки в месяц:'),val);
+  const rng=element('input','hm-range');Object.assign(rng,{type:'range',min:50000,max:350000,step:10000,value:100000});
+  rngWrap.append(top,rng);
+  for(const [inc,lbl] of [[60000,'60 тыс. · старт'],[100000,'100 тыс.'],[150000,'150 тыс.'],[250000,'250 тыс. · семья']]){
+   const b=element('button','hm-preset',lbl);b.type='button';b.onclick=()=>{rng.value=inc;draw()};presets.append(b);
+  }
+  const list=element('div','bs-list'),verdict=element('div','tm-insight');
+  const items=[
+   {name:'Аренда комнаты с мебелью (объявления ЦИАН)',cost:28000,kind:'rent'},
+   {name:'Аренда студии/однушки 20–40 м² (медиана Домклик, 24.12.2026)',cost:60100,kind:'rent'},
+   {name:'Аренда однушки (среднее ЦИАН, декабрь 2026)',cost:69200,kind:'rent'},
+   {name:'Ипотека: 25 м² в ТАО за 6,1 млн ₽ (взнос 20%, 18%, 25 лет)',cost:74051,kind:'buy'},
+   {name:'Ипотека: 35 м² однушка 16,59 млн ₽ (14,44% ИЖК, 20 лет)',cost:169298,kind:'buy'},
+   {name:'Ипотека: 35 м² средняя вторичка 14,29 млн ₽ (18%, 25 лет)',cost:173464,kind:'buy'},
+   {name:'Ипотека: 35 м² однушка 16,59 млн ₽ (18% рынок, 25 лет)',cost:201393,kind:'buy'}
+  ];
+  const note=element('p','note');
+  note.innerHTML='Обычные личные расходы заложены как 22 000 ₽ при доходе до 70 тыс. ₽ и 30 000 ₽ при более высоком доходе. Ипотека рассчитана без страховки, ремонта и налогов. Варианты сравнивают разные рыночные сегменты, а не одну и ту же квартиру.';
+  sec.append(rngWrap,presets,list,verdict,note);container.append(sec);
+
+  function draw(){
+   const inc=+rng.value,living=inc<=70000?22000:30000;
+   val.textContent=cash(inc)+' (личные расходы: '+cash(living)+')';
+   [...presets.children].forEach((b,i)=>b.classList.toggle('active',[60000,100000,150000,250000][i]===inc));
+   list.replaceChildren();
+   let affordableBuy=0,affordableRent=0;
+   for(const it of items){
+    const rem=inc-living-it.cost,ok=rem>=0&&(it.kind==='rent'||it.cost<=inc*.5);
+    if(ok&&it.kind==='buy')affordableBuy++;
+    if(ok&&it.kind==='rent')affordableRent++;
+    const row=element('div','bs-row '+(ok?'ok':'tight'));
+    const barW=Math.min(100,Math.round(it.cost/Math.max(inc,1)*100));
+    row.innerHTML='<div class="bs-top"><span>'+it.name+'</span><strong>'+cash(it.cost)+'/мес.</strong></div><div class="bs-bar"><i style="width:'+barW+'%"></i></div><div class="bs-bot"><span>'+(it.kind==='rent'?'Аренда':'Ипотека')+' · '+Math.round(it.cost/inc*100)+'% дохода</span><b>'+(rem>=0?'Остаток +'+cash(rem):'Дефицит −'+cash(-rem))+'</b></div>';
+    list.append(row);
+   }
+   verdict.innerHTML=affordableBuy>0
+    ?'<strong>При доходе '+cash(inc)+' доступны и аренда, и '+(affordableBuy===1?'самый компактный вариант ипотеки':'часть ипотечных вариантов')+'.</strong><p>Но кроме ежемесячного платежа всё ещё нужен первый взнос 20–30% и финансовая подушка.</p>'
+    :affordableRent>0
+     ?'<strong>При доходе '+cash(inc)+' по карману аренда, но рыночная ипотека создаёт дефицит.</strong><p>В этом бюджете ответ очевиден: «Купить нельзя, снимать» и копить запас.</p>'
+     :'<strong>При доходе '+cash(inc)+' бюджет напряжён даже с арендой.</strong><p>Подходит только совместный съём или комната, пока не вырастет доход.</p>';
+  }
+  rng.addEventListener('input',draw);
+  draw();
+  return sec;
+ }
+
+ window.Affordability={render,salaryChart,ratioChart,heroMeter,areaWidget,budgetSwitcher,savingsFor,rows};
 })();
