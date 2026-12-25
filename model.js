@@ -48,7 +48,7 @@
   function familyOffer(s){if(!s.married||!s.children||!s.primaryEligible)return null;return {id:'family',name:'Семейная ипотека',rate:s.children===1?12:10,minDown:20,maxLoan:s.children===1?12000000:15000000,family:true}}
   function offersFor(s){return [...bankOffers,...(familyOffer(s)?[familyOffer(s)]:[])]}
   function downBreakdown(s,v){const capital=Math.min(Math.max(0,s.matcap||0),Math.max(0,v.capital||0),v.down);return {capital,cash:Math.max(0,v.down-capital)}}
-  function loanCanProceed(s,o,v){const r=mortgage(v.price,v.down,o.rate,v.years),parts=downBreakdown(s,v);if(v.down>v.price||parts.cash>Math.max(0,s.savings)+.01||v.down+1<v.price*o.minDown/100||o.family&&(!familyOffer(s)||v.years>15||r.loan>o.maxLoan))return false;return !!o.risky||(s.income-s.expenses-r.payment>=0&&r.payment<=s.income*.5)}
+  function loanCanProceed(s,o,v){const r=mortgage(v.price,v.down,o.rate,v.years),parts=downBreakdown(s,v);if(v.down>v.price||parts.cash>Math.max(0,s.savings)+.01||v.down+1<v.price*o.minDown/100||o.family&&(!familyOffer(s)||v.years>15||r.loan>o.maxLoan))return false;if(r.loan<=0)return true;return !!o.risky||(s.income-s.expenses-r.payment>=0&&r.payment<=s.income*.65)}
   const jobOutcome=r=>r<.3?'none':r<.75?80000:120000;
   const lifeOutcome=r=>r<.25?'cut':r<.4?'layoff':r<.7?'expense':'steady';
   const employmentOutcome=(kind,r)=>kind==='temporary'?(r<.25?0:45000):(r<.4?0:r<.85?80000:120000);
