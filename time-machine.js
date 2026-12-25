@@ -98,15 +98,20 @@
  };
 
  function salaryChart(container){
-  const section=element('section','tm-chart');
-  section.append(element('p','eyebrow','Опубликованный график Datawrapper'),element('h3','','Как выросла зарплата на руки в Москве (2017–2026)'),element('p','tm-muted','Расчётная средняя зарплата работников организаций Москвы после условного НДФЛ 13%. 2026 – январь–июнь.'));
-  const frame=element('iframe','atlas-vis-frame');
-  frame.src='https://datawrapper.dwcdn.net/oRHjb/1/';
-  frame.title='Как выросла зарплата на руки в Москве';
-  frame.loading='lazy';frame.height=520;frame.allowFullscreen=true;
-  section.append(frame);
-  const text=element('p','note');
-  text.innerHTML='Автор: Панина Елизавета. <a href="https://datawrapper.dwcdn.net/oRHjb/1/" target="_blank" rel="noopener">Открыть оригинал в Datawrapper</a> · Источники: <a href="https://www.fedstat.ru/indicator/57824" target="_blank" rel="noopener">Росстат / ЕМИСС</a>, <a href="https://77.rosstat.gov.ru/folder/188598" target="_blank" rel="noopener">Мосстат</a>, <a href="https://www.nalog.gov.ru/rn77/news/tax_doc_news/15562179/" target="_blank" rel="noopener">ФНС</a>.';
+  const section=element('section','tm-chart pixel-vis-card');
+  section.append(element('h3','','Как выросла зарплата на руки в Москве (2017–2026)'),element('p','cube-desc','Пиксельная диаграмма по данным опубликованного графика Datawrapper. 2026 – только январь–июнь (выделен светлым).'));
+  const trend=rows.filter(r=>r.months===12||r.year===2026),max=Math.max(...trend.map(r=>r.net)),cols=element('div','px-wage-cols');
+  for(const r of trend){
+   const col=element('div','px-wage-col'+(r.months===6?' incomplete':''));
+   const h=Math.max(12,Math.round(r.net/max*100));
+   const val=element('span','px-wage-val',Math.round(r.net/1000)+' т.');
+   const bar=element('div','px-wage-bar');bar.style.height=h+'%';bar.title=r.periodLabel+': '+cash(r.net);
+   const yr=element('span','px-wage-yr',r.months===6?'2026*':String(r.year));
+   col.append(val,bar,yr);cols.append(col);
+  }
+  section.append(cols);
+  const text=element('p','atlas-source');
+  text.innerHTML='На основе <a href="https://datawrapper.dwcdn.net/oRHjb/1/" target="_blank" rel="noopener">оригинала в Datawrapper</a> · Росстат, Мосстат, ФНС · Автор: Панина Елизавета. *2026 – I полугодие.';
   section.append(text);container.append(section);return section;
  }
 
